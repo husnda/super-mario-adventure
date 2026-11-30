@@ -2793,7 +2793,7 @@ window.addEventListener('keydown',e=>{
   press(e.code);
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
-function away(){resetControls();padNeedsNeutral=true;guideResume=false;if(game.mode==='play')setMode('pause');}
+function away(){resetControls();controlTouchActive=false;padNeedsNeutral=true;guideResume=false;if(game.mode==='play')setMode('pause');}
 window.addEventListener('blur',()=>{pageFocused=false;away();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else pageFocused=document.hasFocus();});
 const touchDeck=$('touchDeck');
@@ -2838,6 +2838,7 @@ function updateTouches(){
 function touchTarget(target){return target?.closest?.('#touchDeck [data-key]')?.dataset.key||'';}
 // 包括按钮之间的空隙、按钮边缘和暂停状态。菜单的 Pointer Events 和键盘激活仍独立处理。
 let controlTouchActive=false;
+function onTouchControl(target){return !!target.closest?.('#touchDeck,#cabinet button,#expand');}
 function clearControlSelection(){
   if(!controlTouchActive)return;
   const selection=window.getSelection();
@@ -2846,7 +2847,7 @@ function clearControlSelection(){
 }
 document.addEventListener('touchstart',event=>{
   const target=event.target;
-  controlTouchActive=touchDeck.contains(target)||!!target.closest?.('#cabinet button,#expand');
+  controlTouchActive=Array.from(event.touches).some(touch=>onTouchControl(touch.target));
   if(!controlTouchActive)return;
   clearControlSelection();
   // 全屏命令依赖浏览器的用户激活。只压制持续按压区和手柄空隙的原生手势。
@@ -2857,7 +2858,7 @@ for(const name of ['touchend','touchcancel']){
   document.addEventListener(name,event=>{
     if(!controlTouchActive)return;
     clearControlSelection();
-    controlTouchActive=Array.from(event.touches).some(touch=>touch.target.closest?.('#touchDeck,#cabinet button,#expand'));
+    controlTouchActive=Array.from(event.touches).some(touch=>onTouchControl(touch.target));
   },true);
 }
 document.addEventListener('selectstart',event=>{if(controlTouchActive)event.preventDefault();},true);
