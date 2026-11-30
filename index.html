@@ -39,6 +39,12 @@ header{background:#151c19;border-color:#36403a}.top{height:47px}.brand{font:650 
 .device-hints{display:flex;align-items:center;flex-wrap:wrap;gap:15px}
 #padConnection{color:#b6c8ad;font-size:11px;white-space:nowrap}
 .panel .pad-choice{outline:2px solid #e0c89c;outline-offset:3px}
+.cabinet,.cabinet *,#expand,#expand *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.touch [data-key],.touch-move,.touch-actions{touch-action:none}
+.touch [data-key] svg{width:23px;height:23px;pointer-events:none;vertical-align:middle;stroke-width:2.5}
+.touch [data-key="ArrowDown"] svg{width:15px;height:15px;margin-right:2px}
+.overlay{overflow:auto;overscroll-behavior:contain;align-items:safe center}
+.overlay .panel{max-height:100%;overflow:auto}
 #guide{max-height:86dvh;overflow:auto}
 #guide h3{font-size:14px;margin:16px 0 5px;color:#d6bd92}
 #guide dl div{padding:4px 0}
@@ -90,6 +96,10 @@ html.immersive,html.immersive body{overflow:hidden;overscroll-behavior:none}
 }
 .immersive .hud{grid-area:1/1}.immersive .view{grid-area:2/1;width:100%;max-width:calc((100dvh - 218px)*2.264);justify-self:center}.immersive .stagefoot{grid-area:3/1;padding:2px 6px}.immersive .touch{grid-area:4/1}
 .immersive .game-expand{display:inline-flex;align-items:center;gap:4px}
+@media(min-width:701px) and (not (any-pointer:coarse)){
+  .immersive .cabinet{grid-template-rows:auto minmax(0,1fr) auto}
+  .immersive .view{max-width:calc((100vh - 120px)*2.264);max-width:calc((100dvh - 120px)*2.264)}
+}
 @media(orientation:landscape) and (any-pointer:coarse), (orientation:landscape) and (max-width:700px){
   .immersive .cabinet{grid-template-columns:clamp(100px,15vw,145px) minmax(0,1fr) clamp(100px,15vw,145px);grid-template-rows:auto minmax(0,1fr) auto}
   .immersive .hud{grid-area:1/2}.immersive .view{grid-area:2/2;max-width:calc((100dvh - 110px)*2.264)}.immersive .stagefoot{grid-area:3/1/4/4}
@@ -145,7 +155,7 @@ const gameLoad=(()=>{
 <div class="scene-label" id="sceneLabel"><small id="sceneWorld">WORLD 1-1</small><strong id="sceneName">青空草原</strong><span id="sceneEn">SUNNY MEADOWS</span></div><div id="toast" class="toast" hidden></div><div id="overlay" class="overlay" hidden><div class="panel"><span class="eyebrow" id="panelKicker"></span><h2 id="panelTitle"></h2><p id="panelBody"></p><button class="cta" id="panelAct"></button><button class="ghost" id="panelAlt" hidden></button></div></div></div>
 <div class="stagefoot"><span class="signal"></span><span id="status">准备就绪</span><span>·</span><span class="name" id="location">青空草原</span><div class="spacer"></div><div class="route" aria-label="关卡进度"><div id="progress"></div></div><span class="uiicon icon-miniMedal" aria-hidden="true">★</span><span id="medals">0 / 3</span><button id="gameExpand" class="game-expand" type="button" aria-pressed="false">⛶ <span id="gameExpandLabel">全屏游玩</span></button></div>
 <div class="touch" id="touchDeck" role="group" aria-label="触屏手柄">
-<div class="touch-move"><button type="button" data-key="ArrowLeft" aria-label="向左移动">←</button><button type="button" data-key="ArrowRight" aria-label="向右移动">→</button><button type="button" data-key="ArrowDown" aria-label="进入水管">↓ 水管</button></div>
+<div class="touch-move"><button type="button" data-key="ArrowLeft" aria-label="向左移动"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button type="button" data-key="ArrowRight" aria-label="向右移动"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><button type="button" data-key="ArrowDown" aria-label="进入水管"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>水管</button></div>
 <button type="button" id="touchPause">开始</button>
 <div class="touch-actions"><button type="button" data-key="KeyX" aria-label="冲刺或发射火球">冲刺</button><button type="button" data-key="Space" aria-label="跳跃">跳跃</button></div></div></section>
 <div class="keybar"><div id="keyHints" class="device-hints"><span><kbd>←</kbd><kbd>→</kbd><em>移动</em></span><span><kbd>SPACE</kbd><em>跳跃</em></span><span><kbd>X</kbd><em>冲刺 / 火球</em></span><span><kbd>↓</kbd><em>进入水管</em></span><span><kbd>P</kbd><em>暂停</em></span></div><div id="padHints" class="device-hints" hidden><span><kbd>左摇杆 / 十字键</kbd> 移动</span><span><kbd>A</kbd> 跳跃</span><span><kbd>X</kbd> 冲刺 / 火球</span><span><kbd>↓</kbd> 水管</span><span><kbd>Menu</kbd> 暂停</span></div><small id="padConnection" hidden>手柄已连接</small><button id="help" class="help">操作指南 ⓘ</button></div>
@@ -2657,10 +2667,10 @@ function updateSoundLabel(){
 }
 $('audio').onclick=()=>{settings.sound=!settings.sound;updateSoundLabel();persist();if(settings.sound){wakeAudio();sound('coin');}};
 const cabinet=$('cabinet');
-let immersive=false,nativeCabinet=false,fullButton=null,scrollBeforeFull=0,fullPending=false;
+let immersive=false,fullPending=false,nativeCabinet=false,fullButton=null,scrollBeforeFull=0,entryLandscape=false;
 function nativeFull(){return document.fullscreenElement||document.webkitFullscreenElement;}
 function syncFullButtons(){
-  const active=!!nativeFull()||immersive;
+  const active=immersive||nativeFull()===cabinet;
   $('gameExpandLabel').textContent=active?'退出全屏':'全屏游玩';
   $('expandLabel').textContent=active?'退出全屏':'全屏';
   for(const id of ['expand','gameExpand']){
@@ -2668,11 +2678,20 @@ function syncFullButtons(){
     $(id).setAttribute('aria-label',active?'退出全屏':'全屏游玩');
   }
 }
+function enterImmersive(button){
+  scrollBeforeFull=window.scrollY;fullButton=button;immersive=true;
+  entryLandscape=matchMedia('(orientation:landscape)').matches;
+  resetControls();padNeedsNeutral=true;
+  document.documentElement.classList.add('immersive');
+  syncFullButtons();$('view').focus({preventScroll:true});
+}
 function leaveImmersive(){
   if(!immersive)return;
   immersive=false;nativeCabinet=false;document.documentElement.classList.remove('immersive');
   resetControls();padNeedsNeutral=true;
-  window.scrollTo(0,scrollBeforeFull);fullButton?.focus({preventScroll:true});
+  if(entryLandscape!==matchMedia('(orientation:landscape)').matches)cabinet.scrollIntoView({block:'center'});
+  else window.scrollTo(0,scrollBeforeFull);
+  fullButton?.focus({preventScroll:true});
   syncFullButtons();
 }
 function fullChanged(){
@@ -2682,50 +2701,54 @@ function fullChanged(){
 }
 async function toggleFull(event){
   if(fullPending)return;
-  if(nativeFull()){
-    const exit=document.exitFullscreen||document.webkitExitFullscreen;
-    if(exit)try{await exit.call(document);}catch{fullChanged();}
-    return;
-  }
-  if(immersive){leaveImmersive();return;}
-  fullButton=event.currentTarget;
-  const mobile=fullButton===$('gameExpand')||matchMedia('(any-pointer:coarse), (max-width:700px)').matches;
-  const target=mobile?cabinet:document.documentElement;
-  function enterLayout(){
-    scrollBeforeFull=window.scrollY;immersive=true;document.documentElement.classList.add('immersive');
-    resetControls();syncFullButtons();$('view').focus({preventScroll:true});
-  }
-  if(mobile)enterLayout();
   fullPending=true;
   try{
-    if(target.requestFullscreen)await target.requestFullscreen({navigationUI:'hide'});
-    else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();
-    else if(!immersive)enterLayout();
-  }catch{if(!immersive)enterLayout();}
-  finally{fullPending=false;}
+    if(nativeFull()===cabinet){
+      const exit=document.exitFullscreen||document.webkitExitFullscreen;
+      await exit.call(document);
+      fullChanged();
+    }else if(immersive){
+      leaveImmersive();
+    }else{
+      enterImmersive(event.currentTarget);
+      const request=cabinet.requestFullscreen||cabinet.webkitRequestFullscreen;
+      if(request){
+        if(cabinet.requestFullscreen)await request.call(cabinet,{navigationUI:'hide'});
+        else await request.call(cabinet);
+        fullChanged();
+      }
+    }
+  }catch{
+    // 原生请求被浏览器拒绝时，保持页面内的沉浸布局和退出入口。
+    fullChanged();
+  }finally{fullPending=false;}
 }
-for(const button of [$('expand'),$('gameExpand')]){
-  let touchStart=null,handledTap=false;
+function bindGameButton(button,action){
+  let start=null,skipClick=false;
   button.addEventListener('pointerdown',event=>{
-    handledTap=false;
-    touchStart=event.pointerType==='touch'?[event.pointerId,event.clientX,event.clientY]:null;
+    if(start||event.button!==0)return;
+    skipClick=false;
+    start=event.pointerType==='touch'?[event.pointerId,event.clientX,event.clientY]:null;
   });
-  button.addEventListener('pointercancel',()=>{touchStart=null;});
+  button.addEventListener('pointercancel',event=>{if(start?.[0]===event.pointerId){start=null;skipClick=true;}});
   button.addEventListener('pointerup',event=>{
-    if(touchStart?.[0]!==event.pointerId)return;
-    const distance=Math.hypot(event.clientX-touchStart[1],event.clientY-touchStart[2]);touchStart=null;
-    if(distance>12)return;
-    handledTap=true;toggleFull(event);
+    if(start?.[0]!==event.pointerId)return;
+    const distance=Math.hypot(event.clientX-start[1],event.clientY-start[2]);
+    start=null;skipClick=true;
+    if(distance<=12 && button.contains(document.elementFromPoint(event.clientX,event.clientY)))action(event);
   });
   button.onclick=event=>{
-    if(handledTap&&event.detail){handledTap=false;return;}
-    toggleFull(event);
+    if(skipClick&&event.detail){skipClick=false;return;}
+    action(event);
   };
 }
+for(const id of ['expand','gameExpand'])bindGameButton($(id),toggleFull);
 document.addEventListener('fullscreenchange',fullChanged);
 document.addEventListener('webkitfullscreenchange',fullChanged);
+window.addEventListener('pageshow',()=>{if(!nativeFull()&&nativeCabinet)leaveImmersive();});
 
-$('action').onclick=$('panelAct').onclick=mainAction;$('panelAlt').onclick=altAction;
+$('action').onclick=mainAction;
+bindGameButton($('panelAct'),mainAction);bindGameButton($('panelAlt'),altAction);
 $('help').onclick=()=>{guideResume=game.mode==='play';if(guideResume)setMode('pause');$('guide').showModal();};
 $('guideClose').onclick=()=>$('guide').close();
 $('guide').addEventListener('close',()=>{if(guideResume)setMode('play');guideResume=false;$('view').focus({preventScroll:true});});
@@ -2740,19 +2763,26 @@ function press(code,source=keys){
   if(['KeyX','ShiftLeft','ShiftRight'].includes(code))shoot();
 }
 window.addEventListener('keydown',e=>{
-  if($('loading').hidden===false||$('guide').open||e.ctrlKey||e.metaKey||e.altKey)return;
+  if($('loading').hidden===false||$('guide').open||e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==='Escape'&&nativeFull())return;
   if(e.code==='Escape'&&immersive&&!nativeFull()){e.preventDefault();leaveImmersive();return;}
-  if((e.code==='Enter'||e.code==='Space')&&document.activeElement?.tagName==='BUTTON')return;
+  if(e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+  if((e.code==='Enter'||e.code==='Space')&&document.activeElement?.closest?.('button,a[href]')){
+    if(e.repeat)e.preventDefault();
+    return;
+  }
   if(['Enter','KeyP','Escape',...gameCodes].includes(e.code))e.preventDefault();else return;
   if(e.repeat)return;
   useControls('keyboard');
   if(e.code==='Enter'){mainAction();return;}
   if(e.code==='KeyP'||e.code==='Escape'){if(['play','pause'].includes(game.mode))mainAction();else if(game.mode==='confirm')altAction();return;}
+  if(['play','ready'].includes(game.mode)&&document.activeElement!==$('view'))$('view').focus({preventScroll:true});
   press(e.code);
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 function away(){resetControls();padNeedsNeutral=true;guideResume=false;if(game.mode==='play')setMode('pause');}
-window.addEventListener('blur',()=>{pageFocused=false;away();});document.addEventListener('visibilitychange',()=>{if(document.hidden)away();});
+window.addEventListener('blur',()=>{pageFocused=false;away();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else pageFocused=document.hasFocus();});
 const touchDeck=$('touchDeck');
 const touchButtons=Array.from(document.querySelectorAll('#touchDeck [data-key]'));
 const fingers=new Map();
@@ -2788,14 +2818,25 @@ function updateTouches(){
   for(const button of touchButtons)button.classList.toggle('pressed',touchKeys.has(button.dataset.key));
 }
 function touchTarget(target){return target?.closest?.('#touchDeck [data-key]')?.dataset.key||'';}
+// 部分触屏浏览器在 pointerdown 之后仍会启动原生长按选择。只取消游戏键的触摸默认行为。
+touchDeck.addEventListener('touchstart',event=>{
+  if(touchTarget(event.target)&&event.cancelable)event.preventDefault();
+},{passive:false});
+for(const name of ['selectstart','dragstart','contextmenu']){
+  cabinet.addEventListener(name,event=>event.preventDefault());
+}
+function startFinger(id,code){
+  if(!['play','ready'].includes(game.mode)||$('guide').open)return;
+  useControls('touch');
+  if(game.mode==='ready')mainAction();
+  fingers.set(id,{code,fromRun:code==='KeyX'});updateTouches();
+}
 touchDeck.addEventListener('pointerdown',event=>{
   const code=touchTarget(event.target);
   if(!code||event.button!==0||!['play','ready'].includes(game.mode)||$('guide').open)return;
-  event.preventDefault();useControls('touch');
-  if(game.mode==='ready')mainAction();
-  touchDeck.setPointerCapture(event.pointerId);
-  fingers.set(event.pointerId,{code,fromRun:code==='KeyX'});
-  updateTouches();
+  event.preventDefault();
+  event.target.closest('[data-key]').setPointerCapture(event.pointerId);
+  startFinger(event.pointerId,code);
 });
 touchDeck.addEventListener('pointermove',event=>{
   const finger=fingers.get(event.pointerId);if(!finger)return;
@@ -2803,13 +2844,20 @@ touchDeck.addEventListener('pointermove',event=>{
   if(code===finger.code)return;
   finger.code=code;
   if(code==='KeyX')finger.fromRun=true;
-  else if(code&&code!=='Space')finger.fromRun=false;
+  else if(code!=='Space')finger.fromRun=false;
   updateTouches();
 });
 function releaseFinger(event){if(fingers.delete(event.pointerId))updateTouches();}
 for(const type of ['pointerup','pointercancel','lostpointercapture'])touchDeck.addEventListener(type,releaseFinger);
-touchDeck.addEventListener('contextmenu',event=>event.preventDefault());
-$('touchPause').onclick=()=>{useControls('touch');mainAction();};
+// 键盘和辅助技术可以直接激活屏幕按钮，不会产生 pointerdown。
+touchDeck.addEventListener('click',event=>{
+  const code=touchTarget(event.target);
+  if(event.detail!==0||!code)return;
+  const id=Symbol('activation');
+  startFinger(id,code);
+  window.setTimeout(()=>{if(fingers.delete(id))updateTouches();},120);
+});
+bindGameButton($('touchPause'),()=>{useControls('touch');mainAction();});
 
 // 逐帧读取浏览器的标准手柄映射。释放阈值低于触发阈值，可避免摇杆在死区边缘反复换向。
 function readPad(pad){
@@ -2837,15 +2885,21 @@ function dropPad(){
 }
 window.addEventListener('gamepaddisconnected',event=>{if(event.gamepad.index===padIndex)dropPad();});
 window.addEventListener('focus',()=>{pageFocused=true;});
+window.addEventListener('pageshow',()=>{pageFocused=document.hasFocus();});
+window.matchMedia?.('(orientation:landscape)').addEventListener?.('change',()=>{
+  resetControls();padNeedsNeutral=true;
+});
 window.addEventListener('pagehide',away);
 function pollGamepad(){
   if(!pageFocused||document.hidden||padAccessDenied||!navigator.getGamepads)return;
   let pads;
   try{pads=navigator.getGamepads();}catch{padAccessDenied=true;return;}
   if(padIndex!==null&&!pads[padIndex]?.connected)dropPad();
-  const pad=pads[padIndex]||Array.from(pads).find(p=>p?.connected&&p.mapping==='standard');
+  const standard=Array.from(pads).filter(p=>p?.connected&&p.mapping==='standard');
+  const current=pads[padIndex];
+  const pad=current&&readPad(current).size?current:standard.find(p=>readPad(p).size)||current||standard[0];
   if(!pad)return;
-  if(padIndex===null){padIndex=pad.index;$('padConnection').hidden=false;}
+  if(padIndex!==pad.index){padIndex=pad.index;previousPad.clear();padKeys.clear();$('padConnection').hidden=false;}
   const next=readPad(pad),before=previousPad;
   previousPad=next;
   for(const code of padKeys)if(!next.has(code))padKeys.delete(code);
@@ -2865,7 +2919,7 @@ function pollGamepad(){
     if(tapped('back')){if(game.mode==='pause')mainAction();else if(game.mode==='confirm')altAction();return;}
     if(tapped('Space')){if(!alternate.hidden&&alternate.classList.contains('pad-choice'))altAction();else mainAction();return;}
     if(!alternate.hidden&&(tapped('ArrowLeft')||tapped('ArrowRight')||tapped('up')||tapped('ArrowDown'))){
-      const useAlt=!alternate.classList.contains('pad-choice');
+      const useAlt=tapped('ArrowRight')||tapped('ArrowDown');
       alternate.classList.toggle('pad-choice',useAlt);primary.classList.toggle('pad-choice',!useAlt);
     }
     return;
