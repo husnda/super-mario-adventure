@@ -2841,7 +2841,8 @@ let controlTouchActive=false;
 function clearControlSelection(){
   if(!controlTouchActive)return;
   const selection=window.getSelection();
-  if(selection?.rangeCount&&(cabinet.contains(selection.anchorNode)||cabinet.contains(selection.focusNode)))selection.removeAllRanges();
+  // 小屏浏览器有时将光标放在手柄外侧的相邻文字或祖先节点。
+  if(selection?.rangeCount)selection.removeAllRanges();
 }
 document.addEventListener('touchstart',event=>{
   const target=event.target;
@@ -2852,6 +2853,14 @@ document.addEventListener('touchstart',event=>{
   if(event.cancelable&&touchDeck.contains(target)&&!target.closest?.('#touchPause'))event.preventDefault();
 },{capture:true,passive:false});
 document.addEventListener('pointerdown',event=>{if(event.pointerType!=='touch')controlTouchActive=false;},true);
+for(const name of ['touchend','touchcancel']){
+  document.addEventListener(name,event=>{
+    if(!controlTouchActive)return;
+    clearControlSelection();
+    controlTouchActive=Array.from(event.touches).some(touch=>touch.target.closest?.('#touchDeck,#cabinet button,#expand'));
+  },true);
+}
+document.addEventListener('selectstart',event=>{if(controlTouchActive)event.preventDefault();},true);
 document.addEventListener('selectionchange',clearControlSelection);
 for(const name of ['selectstart','dragstart','contextmenu']){
   cabinet.addEventListener(name,event=>event.preventDefault());
