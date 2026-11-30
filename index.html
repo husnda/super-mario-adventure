@@ -40,6 +40,10 @@ header{background:#151c19;border-color:#36403a}.top{height:47px}.brand{font:650 
 #padConnection{color:#b6c8ad;font-size:11px;white-space:nowrap}
 .panel .pad-choice{outline:2px solid #e0c89c;outline-offset:3px}
 .cabinet,.cabinet *,#expand,#expand *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+[data-caption]::after{content:"";display:inline-block;vertical-align:middle;pointer-events:none;width:var(--caption-width);height:1.5em;background:currentColor;-webkit-mask:var(--caption-image) center/contain no-repeat;mask:var(--caption-image) center/contain no-repeat}
+@media(max-width:470px){#expand::after{display:none}}
+.cabinet button{touch-action:manipulation}
+.cabinet .touch button{touch-action:none}
 .touch [data-key],.touch-move,.touch-actions{touch-action:none}
 .touch [data-key] svg{width:23px;height:23px;pointer-events:none;vertical-align:middle;stroke-width:2.5}
 .touch [data-key="ArrowDown"] svg{width:15px;height:15px;margin-right:2px}
@@ -58,7 +62,7 @@ header{background:#151c19;border-color:#36403a}.top{height:47px}.brand{font:650 
   .touch-move button:last-child{grid-column:span 2;max-width:66px;min-height:44px;font-size:12px}
   .touch-actions button{border-radius:50%;aspect-ratio:1;background:#475643}
   .touch-actions button:last-child{background:#d9b981;color:#282216;border-color:#e5cba1}
-  .touch button.pressed{transform:translateY(2px);background:#7c8e6a;color:white;box-shadow:inset 0 0 0 2px #d3e6b6}
+  .touch button.pressed{background:#7c8e6a;color:white;box-shadow:inset 0 2px 0 2px #d3e6b6}
   .touch #touchPause{width:auto;min-width:44px;min-height:44px;border:0;background:transparent;color:#c6ccbc;box-shadow:none;font-size:12px}
   .keybar #keyHints{display:none}.keybar{min-height:36px}.keybar #padHints{gap:7px}.intro .cta small{display:none}
 }
@@ -143,7 +147,7 @@ const gameLoad=(()=>{
 </script>
 <div id="gameApp" inert>
 <header><div class="wrap top"><div class="brand"><span class="uiicon icon-brandIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 14c0-6 4-11 10-11s10 5 10 11c-4 2-16 2-20 0ZM7.6 15.2l-.8 3.5c-.4 2.1 1.4 2.6 5.2 2.6s5.6-.5 5.2-2.6l-.8-3.5"/><path d="M7 10c0-1 .6-2.2 1.2-2.7m6-1.2c1.3.6 2.1 1.6 2.6 3"/></svg></span>MUSHROOM KINGDOM</div>
-<div class="nav"><button class="utility" id="audio" aria-label="切换声音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q5 4 0 8m3-11q8 7 0 14"/></svg><span id="audioLabel">声音 开</span></button><button class="utility" id="expand" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span id="expandLabel">全屏</span></button></div></div></header>
+<div class="nav"><button class="utility" id="audio" aria-label="切换声音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q5 4 0 8m3-11q8 7 0 14"/></svg><span id="audioLabel">声音 开</span></button><button class="utility" id="expand" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div></div></header>
 <main class="wrap"><section class="intro"><div class="titleblock"><h1 class="sr">Super Mario 蘑菇王国大冒险</h1><div class="wordmark" aria-hidden="true"><span>SUPER</span> <span>MARIO</span><sup>3D</sup></div><p class="subtitle">蘑菇王国大冒险</p></div><button class="cta" id="action"><span class="playIcon" id="actIcon">▶</span><span id="actText">开始游戏</span><small id="actKey">ENTER</small></button></section>
 <section id="cabinet" class="cabinet" aria-label="超级马里奥游戏机"><div class="hud">
 <div class="meter"><span class="uiicon icon-hudStar" aria-hidden="true">☆</span><div class="meta"><small>SCORE</small><b id="score">000000</b></div></div>
@@ -153,11 +157,11 @@ const gameLoad=(()=>{
 <div class="meter life"><span class="uiicon icon-hudMario" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 14c0-6 4-11 10-11s10 5 10 11c-4 2-16 2-20 0ZM7.6 15.2l-.8 3.5c-.4 2.1 1.4 2.6 5.2 2.6s5.6-.5 5.2-2.6l-.8-3.5"/><path d="M7 10c0-1 .6-2.2 1.2-2.7m6-1.2c1.3.6 2.1 1.6 2.6 3"/></svg></span><div class="meta"><small>LIVES</small><b id="lives">×03</b></div></div></div>
 <div class="view" id="view" tabindex="-1"><canvas id="stage" width="1182" height="522" aria-label="横版游戏画面。方向键移动，空格跳跃。"></canvas>
 <div class="scene-label" id="sceneLabel"><small id="sceneWorld">WORLD 1-1</small><strong id="sceneName">青空草原</strong><span id="sceneEn">SUNNY MEADOWS</span></div><div id="toast" class="toast" hidden></div><div id="overlay" class="overlay" hidden><div class="panel"><span class="eyebrow" id="panelKicker"></span><h2 id="panelTitle"></h2><p id="panelBody"></p><button class="cta" id="panelAct"></button><button class="ghost" id="panelAlt" hidden></button></div></div></div>
-<div class="stagefoot"><span class="signal"></span><span id="status">准备就绪</span><span>·</span><span class="name" id="location">青空草原</span><div class="spacer"></div><div class="route" aria-label="关卡进度"><div id="progress"></div></div><span class="uiicon icon-miniMedal" aria-hidden="true">★</span><span id="medals">0 / 3</span><button id="gameExpand" class="game-expand" type="button" aria-pressed="false">⛶ <span id="gameExpandLabel">全屏游玩</span></button></div>
+<div class="stagefoot"><span class="signal"></span><span id="status">准备就绪</span><span>·</span><span class="name" id="location">青空草原</span><div class="spacer"></div><div class="route" aria-label="关卡进度"><div id="progress"></div></div><span class="uiicon icon-miniMedal" aria-hidden="true">★</span><span id="medals">0 / 3</span><button id="gameExpand" class="game-expand" type="button" aria-pressed="false" aria-label="全屏游玩"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div>
 <div class="touch" id="touchDeck" role="group" aria-label="触屏手柄">
-<div class="touch-move"><button type="button" data-key="ArrowLeft" aria-label="向左移动"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button type="button" data-key="ArrowRight" aria-label="向右移动"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><button type="button" data-key="ArrowDown" aria-label="进入水管"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>水管</button></div>
-<button type="button" id="touchPause">开始</button>
-<div class="touch-actions"><button type="button" data-key="KeyX" aria-label="冲刺或发射火球">冲刺</button><button type="button" data-key="Space" aria-label="跳跃">跳跃</button></div></div></section>
+<div class="touch-move"><button type="button" data-key="ArrowLeft" aria-label="向左移动"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button type="button" data-key="ArrowRight" aria-label="向右移动"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><button type="button" data-key="ArrowDown" aria-label="进入水管"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button></div>
+<button type="button" id="touchPause" aria-label="开始"></button>
+<div class="touch-actions"><button type="button" data-key="KeyX" aria-label="冲刺或发射火球"></button><button type="button" data-key="Space" aria-label="跳跃"></button></div></div></section>
 <div class="keybar"><div id="keyHints" class="device-hints"><span><kbd>←</kbd><kbd>→</kbd><em>移动</em></span><span><kbd>SPACE</kbd><em>跳跃</em></span><span><kbd>X</kbd><em>冲刺 / 火球</em></span><span><kbd>↓</kbd><em>进入水管</em></span><span><kbd>P</kbd><em>暂停</em></span></div><div id="padHints" class="device-hints" hidden><span><kbd>左摇杆 / 十字键</kbd> 移动</span><span><kbd>A</kbd> 跳跃</span><span><kbd>X</kbd> 冲刺 / 火球</span><span><kbd>↓</kbd> 水管</span><span><kbd>Menu</kbd> 暂停</span></div><small id="padConnection" hidden>手柄已连接</small><button id="help" class="help">操作指南 ⓘ</button></div>
 <section aria-labelledby="mapHeading"><div class="maphead"><h2 id="mapHeading">世界地图</h2><small>9 COURSES</small><span class="record">最高分 <b id="best">000000</b></span></div><div class="cards" id="cards"></div></section>
 </main><dialog id="guide"><h2>操作指南</h2><h3>键盘</h3><dl><div><dt>左右移动</dt><dd><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd></dd></div><div><dt>跳跃 · 长按跳得更高</dt><dd><kbd>SPACE</kbd> / <kbd>Z</kbd> / <kbd>↑</kbd></dd></div><div><dt>按住冲刺 · 火焰形态点按发射</dt><dd><kbd>X</kbd> / <kbd>SHIFT</kbd></dd></div><div><dt>站在标记的水管上进入</dt><dd><kbd>↓</kbd> / <kbd>S</kbd></dd></div><div><dt>暂停或继续</dt><dd><kbd>P</kbd> / <kbd>ESC</kbd></dd></div></dl>
@@ -2628,7 +2632,7 @@ function setMode(mode){
   if(mode==='over'){settings.best=Math.max(settings.best,game.score);persist();}
   const p=panels[mode];
   $('overlay').hidden=!p;
-  if(p){$('panelKicker').textContent=p[0];$('panelTitle').textContent=p[1];$('panelBody').textContent=p[2];$('panelAct').textContent=p[3];$('panelAlt').textContent=p[4];$('panelAlt').hidden=!p[4];}
+  if(p){$('panelKicker').textContent=p[0];$('panelTitle').textContent=p[1];$('panelBody').textContent=p[2];setControlCaption($('panelAct'),p[3]);setControlCaption($('panelAlt'),p[4]);$('panelAlt').hidden=!p[4];}
   const names={ready:'开始游戏',play:'暂停',pause:'继续游戏',over:'再试一次',clear:game.index===courses.length-1?'再玩一轮':'下一关',confirm:'进入关卡',dying:'重新出发'};
   $('actText').textContent=names[mode];$('actIcon').textContent=mode==='play'?'Ⅱ':'▶';$('actKey').textContent=mode==='play'?'P':'ENTER';$('action').disabled=mode==='dying';
   $('status').textContent={ready:'准备就绪',play:'冒险中',dying:'失去生命',pause:'已暂停',clear:'已通关',over:'游戏结束',confirm:'选择关卡'}[mode];
@@ -2667,15 +2671,24 @@ function updateSoundLabel(){
 }
 $('audio').onclick=()=>{settings.sound=!settings.sound;updateSoundLabel();persist();if(settings.sound){wakeAudio();sound('coin');}};
 const cabinet=$('cabinet');
+// 中文标签作为按钮的图形绘制。按钮保留读屏名称，命中区域内没有可长按选择的文字节点。
+function setControlCaption(button,label,accessibleName=label){
+  button.setAttribute('aria-label',accessibleName);
+  if(button.dataset.caption===label)return;
+  button.dataset.caption=label;
+  const width=Math.max(1,label.length)*16;
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' 24"><text x="50%" y="17.5" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="600">'+label+'</text></svg>';
+  button.style.setProperty('--caption-image','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
+  button.style.setProperty('--caption-width',width/16+'em');
+}
 let immersive=false,fullPending=false,nativeCabinet=false,fullButton=null,scrollBeforeFull=0,entryLandscape=false;
 function nativeFull(){return document.fullscreenElement||document.webkitFullscreenElement;}
 function syncFullButtons(){
   const active=immersive||nativeFull()===cabinet;
-  $('gameExpandLabel').textContent=active?'退出全屏':'全屏游玩';
-  $('expandLabel').textContent=active?'退出全屏':'全屏';
+  setControlCaption($('gameExpand'),active?'退出全屏':'全屏游玩');
+  setControlCaption($('expand'),active?'退出全屏':'全屏',active?'退出全屏':'全屏游玩');
   for(const id of ['expand','gameExpand']){
     $(id).setAttribute('aria-pressed',String(active));
-    $(id).setAttribute('aria-label',active?'退出全屏':'全屏游玩');
   }
 }
 function enterImmersive(button){
@@ -2788,6 +2801,11 @@ const touchButtons=Array.from(document.querySelectorAll('#touchDeck [data-key]')
 const fingers=new Map();
 let inputKind='keyboard',padIndex=null,previousPad=new Set(),padNeedsNeutral=false;
 let padAccessDenied=false,pageFocused=true;
+for(const [code,label] of [['ArrowDown','水管'],['KeyX','冲刺'],['Space','跳跃']]){
+  const button=touchButtons.find(control=>control.dataset.key===code);
+  if(button)setControlCaption(button,label,button.getAttribute('aria-label'));
+}
+syncFullButtons();
 
 function updateControlHints(){
   const usingPad=inputKind==='pad';
@@ -2795,7 +2813,7 @@ function updateControlHints(){
   $('keyHints').hidden=usingPad;
   $('actKey').textContent=usingPad?(game.mode==='play'?'MENU':'A'):(game.mode==='play'?'P':'ENTER');
   $('touchPause').disabled=game.mode==='dying';
-  $('touchPause').textContent=game.mode==='play'?'暂停':game.mode==='ready'?'开始':game.mode==='pause'?'继续':'确认';
+  setControlCaption($('touchPause'),game.mode==='play'?'暂停':game.mode==='ready'?'开始':game.mode==='pause'?'继续':'确认');
   $('panelAlt').classList.toggle('pad-choice',false);
   $('panelAct').classList.toggle('pad-choice',usingPad&&!$('overlay').hidden);
 }
@@ -2818,10 +2836,23 @@ function updateTouches(){
   for(const button of touchButtons)button.classList.toggle('pressed',touchKeys.has(button.dataset.key));
 }
 function touchTarget(target){return target?.closest?.('#touchDeck [data-key]')?.dataset.key||'';}
-// 部分触屏浏览器在 pointerdown 之后仍会启动原生长按选择。只取消游戏键的触摸默认行为。
-touchDeck.addEventListener('touchstart',event=>{
-  if(touchTarget(event.target)&&event.cancelable)event.preventDefault();
-},{passive:false});
+// 包括按钮之间的空隙、按钮边缘和暂停状态。菜单的 Pointer Events 和键盘激活仍独立处理。
+let controlTouchActive=false;
+function clearControlSelection(){
+  if(!controlTouchActive)return;
+  const selection=window.getSelection();
+  if(selection?.rangeCount&&(cabinet.contains(selection.anchorNode)||cabinet.contains(selection.focusNode)))selection.removeAllRanges();
+}
+document.addEventListener('touchstart',event=>{
+  const target=event.target;
+  controlTouchActive=touchDeck.contains(target)||!!target.closest?.('#cabinet button,#expand');
+  if(!controlTouchActive)return;
+  clearControlSelection();
+  // 全屏命令依赖浏览器的用户激活。只压制持续按压区和手柄空隙的原生手势。
+  if(event.cancelable&&touchDeck.contains(target)&&!target.closest?.('#touchPause'))event.preventDefault();
+},{capture:true,passive:false});
+document.addEventListener('pointerdown',event=>{if(event.pointerType!=='touch')controlTouchActive=false;},true);
+document.addEventListener('selectionchange',clearControlSelection);
 for(const name of ['selectstart','dragstart','contextmenu']){
   cabinet.addEventListener(name,event=>event.preventDefault());
 }
